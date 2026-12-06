@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Horror Skunx Clicker</title>
+    <style>
+        :root {
+            --bg: #0d0d0d; --panel: #161616; --green: #39ff14; --purple: #9d00ff; --text: #e0e0e0; --red: #ff1e1e;
+        }
+        body { font-family: 'Courier New', monospace; text-align: center; background: var(--bg); color: var(--text); margin: 0; padding: 10px; box-sizing: border-box; }
+        h1 { color: var(--green); text-shadow: 0 0 10px var(--green), 0 0 20px var(--purple); font-size: 2rem; margin: 10px 0 5px; }
+        .subtitle { color: var(--purple); font-size: 1rem; margin-bottom: 15px; font-weight: bold; }
+        #targetElement { font-size: 38px; font-weight: bold; color: var(--green); margin: 10px 0; text-shadow: 0 0 15px rgba(57,255,20,0.6); word-break: break-all; }
+        .stat { font-weight: bold; margin-bottom: 5px; font-size: 16px; }
+        #statsDisplay { color: var(--green); }
+        #cpsDisplay { color: var(--purple); text-shadow: 0 0 8px rgba(157,0,255,0.6); margin-bottom: 15px; }
+        .main-container { display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; max-width: 1200px; margin: 0 auto; }
+        .panel { background: var(--panel); border: 2px solid var(--purple); padding: 15px; margin: 5px; width: 100%; max-width: 360px; border-radius: 12px; box-shadow: 0 0 15px rgba(157,0,255,0.3); text-align: left; box-sizing: border-box; }
+        .panel h3 { margin-top: 0; font-size: 16px; color: var(--green); border-bottom: 1px dashed var(--purple); padding-bottom: 8px; text-transform: uppercase; }
+        .clicker-section { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        #skunkBtn { background: #000; border: 3px solid var(--green); padding: 0; border-radius: 50%; cursor: pointer; width: 160px; height: 160px; box-shadow: 0 0 25px var(--green); transition: transform 0.1s; margin-bottom: 15px; overflow: hidden; -webkit-tap-highlight-color: transparent; }
+        #skunkBtn:active { transform: scale(0.92); box-shadow: 0 0 10px var(--red); }
+        #skunkBtn svg { width: 100%; height: 100%; }
+        .shrine-box { background: #111; border: 2px dashed var(--red); padding: 10px; border-radius: 8px; text-align: center; margin-top: 10px; width: 100%; box-sizing: border-box; }
+        
+        /* Cropped and focused specifically on Winston's face */
+        .shrine-box img { 
+            width: 100%; 
+            height: 160px; 
+            object-fit: cover; 
+            object-position: center 20%; 
+            border-radius: 6px; 
+            border: 2px solid var(--red); 
+            filter: contrast(110%); 
+        }
+        
+        .shrine-box p { color: var(--red); font-size: 11px; margin: 6px 0 0; }
+        .upgrade-card { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; background: #1f1f1f; padding: 8px; border-radius: 8px; border: 1px solid var(--purple); }
+        .upgrade-thumb { width: 45px; height: 45px; border-radius: 50%; border: 2px solid var(--green); background: #222; display: flex; align-items: center; justify-content: center; font-weight: bold; color: var(--green); font-size: 16px; flex-shrink: 0; }
+        .upgrade-info { flex-grow: 1; min-width: 0; }
+        button.upgrade-btn { background-color: var(--purple); padding: 10px; font-size: 13px; cursor: pointer; border: 1px solid var(--green); border-radius: 6px; color: white; font-weight: bold; width: 100%; margin-top: 6px; -webkit-tap-highlight-color: transparent; }
+        button.upgrade-btn:hover { background: #6b00b3; box-shadow: 0 0 8px var(--green); }
+        button.rebirth-btn { background: linear-gradient(135deg, var(--red), var(--purple)); color: white; border: 2px solid var(--green); padding: 12px; font-size: 14px; font-weight: bold; border-radius: 8px; cursor: pointer; width: 100%; margin-top: 15px; box-shadow: 0 0 10px var(--red); -webkit-tap-highlight-color: transparent; }
+        button.wipe-btn { background: #330000; color: var(--red); border: 1px solid var(--red); padding: 8px; font-size: 12px; font-weight: bold; border-radius: 6px; cursor: pointer; width: 100%; margin-top: 10px; -webkit-tap-highlight-color: transparent; }
+        button.wipe-btn:hover { background: var(--red); color: white; }
+        #rebirthInfo { font-size: 12px; color: var(--green); margin-top: 5px; text-align: center; }
+        #saveStatus { font-size: 11px; color: #888; text-align: center; margin-top: 5px; }
+        .desc { font-size: 13px; }
+        .subdesc { color: var(--green); font-size: 11px; }
+
+        @media (max-width: 768px) {
+            body { padding: 5px; }
+            h1 { font-size: 1.6rem; }
+            .subtitle { font-size: 0.9rem; }
+            #targetElement { font-size: 32px; }
+            .panel { width: 100%; margin: 5px 0; }
+            .main-container { gap: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>HORROR SKUNX CLICKER</h1>
+    <div class="subtitle">AURA FARMING & GRAFFITI NIGHTMARES</div>
+   
+    <div id="statsDisplay" class="stat">Click Power: +1.00</div>
+    <div id="cpsDisplay" class="stat">Aura/sec (CPS): 2.00</div>
+    <h2 id="targetElement">0</h2>
+
+    <div class="main-container">
+        <!-- Clicker & Winston Shrine Panel -->
+        <div class="clicker-section panel">
+            <h3>The Skunk Altar</h3>
+            <button id="skunkBtn" title="Click!">
+                <svg viewBox="0 0 100 100">
+                    <circle cx="50" cy="50" r="48" fill="#140000" stroke="#ff1e1e" stroke-width="3"/>
+                    <path d="M30 35 Q50 20 70 35 Q80 50 70 70 Q50 85 30 70 Q20 50 30 35 Z" fill="#ff1e1e" opacity="0.85"/>
+                    <path d="M45 25 Q55 50 45 75" fill="none" stroke="#000" stroke-width="6"/>
+                    <rect x="22" y="42" width="56" height="4" fill="#000"/>
+                    <rect x="18" y="58" width="64" height="3" fill="#000"/>
+                </svg>
+            </button>
+            <div class="shrine-box">
+                <!-- Winston's face-cropped PNG image -->
+                <img src="winston.png" alt="Winston Face Shrine">
+                <p>⚡ WINSTON'S SHRINE ⚡</p>
+            </div>
+        </div>
+
+        <!-- Upgrades & Rebirth Panel -->
+        <div class="panel">
+            <h3>Spooky Upgrades</h3>
+            <div id="upgradesList">
+                <div class="upgrade-card">
+                    <div class="upgrade-thumb" style="border-color:var(--red); color:var(--red);">W</div>
+                    <div class="upgrade-info">
+                        <span class="desc" style="color:var(--green); font-weight:bold;">Winston Upgrade</span><br>
+                        <small>Cost: <span id="costWinston">1,000</span> pts | <b>x5 CPS</b> (Lvl: <span id="winstonCount">0</span>)</small>
+                    </div>
+                </div>
+                <button class="upgrade-btn" onclick="buy('winston')">Buy Winston</button>
+
+                <div style="margin-top: 12px; margin-bottom: 5px;">
+                    <span class="desc">⚡ Power Click (Cost: <span id="costPowerClick">40</span>)</span><br>
+                    <span class="subdesc">x1.25 Click Power scaling/lvl</span>
+                </div>
+                <button class="upgrade-btn" onclick="buy('powerClick')">Buy Power Click</button>
+
+                <div style="margin-top: 12px; margin-bottom: 5px;">
+                    <span class="desc">🌌 Aura Farmer (Cost: <span id="costAuraFarmer">20</span>)</span><br>
+                    <span class="subdesc">x1.66 Aura/s scaling/lvl</span>
+                </div>
+                <button class="upgrade-btn" onclick="buy('auraFarmer')">Buy Aura Farmer</button>
+            </div>
+
+            <hr style="border-color: var(--purple); margin: 15px 0;">
+            
+            <h3>Rebirth Sanctuary</h3>
+            <button class="rebirth-btn" onclick="rebirth()">REBIRTH (<span id="rebirthCost">1,000,000</span> pts)</button>
+            <div id="rebirthInfo">Rebirths: <span id="rebirthCount">0</span> | Multiplier: <span id="rebirthMultiplier">1.0</span>x</div>
+            
+            <button class="wipe-btn" onclick="wipeSave()">WIPE SAVE DATA</button>
+            <div id="saveStatus">Auto-saving enabled</div>
+        </div>
+    </div>
+
+    <script>
+        let rawVal = 0, cps = 0, rbCount = 0, rbCost = 1000000, rbMult = 1.0;
+        const units = ["", " thousand", " million", " billion", " trillion", " quadrillion", " quintillion", " sextillion", " septillion"];
+        
+        const up = {
+            winston: { count: 0, base: 1000, cost: 1000, mult: 1000, el: document.getElementById('costWinston'), cEl: document.getElementById('winstonCount') },
+            powerClick: { count: 0, base: 40, cost: 40, mult: 2.1, scaling: 1.25, el: document.getElementById('costPowerClick') },
+            auraFarmer: { count: 0, base: 20, cost: 20, mult: 2.11, scaling: 1.66, el: document.getElementById('costAuraFarmer') }
+        };
+
+        const fmtWord = v => v < 1000 ? `AURA: ${v.toFixed(1)} pts` : `AURA: ${(v / Math.pow(1000, i = Math.min(Math.floor(Math.log10(v)/3), units.length-1))).toFixed(2)}${units[i]} pts`;
+        const fmtNum = v => v < 1000 ? v.toFixed(2) : `${(v / Math.pow(1000, i = Math.min(Math.floor(Math.log10(v)/3), units.length-1))).toFixed(2)}${units[i]}`;
+
+        let audioCtx;
+        function playClickSound() {
+            try {
+                audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                let osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(180, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(60, audioCtx.currentTime + 0.08);
+                g.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                g.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 0.08);
+                osc.connect(g); g.connect(audioCtx.destination);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.08);
+            } catch(e) {}
+        }
+
+        function getClickPower() {
+            return Math.pow(up.powerClick.scaling, up.powerClick.count) * rbMult;
+        }
+
+        function updateUI() {
+            let baseCPS = 2 * Math.pow(up.auraFarmer.scaling, up.auraFarmer.count);
+            cps = baseCPS * Math.pow(5, up.winston.count) * rbMult;
+            document.getElementById('cpsDisplay').innerText = `Aura/sec (CPS): ${fmtNum(cps)}`;
+            document.getElementById('statsDisplay').innerText = `Click Power: +${fmtNum(getClickPower())}`;
+            document.getElementById('targetElement').innerText = fmtWord(rawVal);
+        }
+
+        document.getElementById('skunkBtn').onclick = () => {
+            playClickSound();
+            rawVal += getClickPower();
+            updateUI();
+        };
+
+        function buy(type) {
+            let u = up[type];
+            if (rawVal >= u.cost) {
+                rawVal -= u.cost;
+                u.count++;
+                u.cost = Math.floor(u.cost * u.mult);
+                u.el.innerText = fmtNum(u.cost);
+                if(type === 'winston') u.cEl.innerText = u.count;
+                updateUI();
+                saveGame();
+            }
+        }
+
+        function rebirth() {
+            if (rawVal >= rbCost) {
+                rbCount++;
+                rbMult = Math.pow(2, rbCount);
+                rawVal = 0;
+                for (let k in up) {
+                    up[k].count = 0;
+                    up[k].cost = up[k].base;
+                    up[k].el.innerText = fmtNum(up[k].cost);
+                    if (up[k].cEl) up[k].cEl.innerText = 0;
+                }
+                rbCost *= 50;
+                document.getElementById('rebirthCost').innerText = fmtNum(rbCost);
+                document.getElementById('rebirthCount').innerText = rbCount;
+                document.getElementById('rebirthMultiplier').innerText = rbMult.toFixed(1);
+                updateUI();
+                saveGame();
+            }
+        }
+
+        function saveGame() {
+            localStorage.setItem('horrorSkunxSave', JSON.stringify({
+                rawVal, rbCount, rbCost, rbMult,
+                winstonCount: up.winston.count, winstonCost: up.winston.cost,
+                pcCount: up.powerClick.count, pcCost: up.powerClick.cost,
+                afCount: up.auraFarmer.count, afCost: up.auraFarmer.cost
+            }));
+            let ss = document.getElementById('saveStatus');
+            ss.innerText = "Game Saved!";
+            setTimeout(() => ss.innerText = "Auto-saving enabled", 2000);
+        }
+
+        function loadGame() {
+            let s = localStorage.getItem('horrorSkunxSave');
+            if (s) {
+                try {
+                    let d = JSON.parse(s);
+                    rawVal = d.rawVal || 0; rbCount = d.rbCount || 0; rbCost = d.rbCost || 1000000; rbMult = d.rbMult || 1.0;
+                    up.winston.count = d.winstonCount || 0; up.winston.cost = d.winstonCost || 1000; up.winston.cEl.innerText = up.winston.count;
+                    up.powerClick.count = d.pcCount || 0; up.powerClick.cost = d.pcCost || 40;
+                    up.auraFarmer.count = d.afCount || 0; up.auraFarmer.cost = d.afCost || 20;
+                    
+                    for(let k in up) up[k].el.innerText = fmtNum(up[k].cost);
+                    document.getElementById('rebirthCost').innerText = fmtNum(rbCost);
+                    document.getElementById('rebirthCount').innerText = rbCount;
+                    document.getElementById('rebirthMultiplier').innerText = rbMult.toFixed(1);
+                } catch(e) {}
+            }
+        }
+
+        function wipeSave() {
+            if (confirm("Are you sure you want to completely wipe your save data?")) {
+                localStorage.removeItem('horrorSkunxSave');
+                location.reload();
+            }
+        }
+
+        loadGame();
+        updateUI();
+
+        let lastT = performance.now(), saveTimer = 0;
+        function loop(now) {
+            let delta = (now - lastT) / 1000;
+            lastT = now;
+            if (cps > 0) {
+                rawVal += cps * delta;
+                updateUI();
+            }
+            saveTimer += delta * 1000;
+            if (saveTimer >= 10000) { saveGame(); saveTimer = 0; }
+            setTimeout(() => requestAnimationFrame(loop), 1);
+        }
+        requestAnimationFrame(loop);
+    </script>
+</body>
+</html>
